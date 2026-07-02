@@ -3,7 +3,6 @@ import tkinter as tk
 from tkinter import messagebox
 from PIL import Image, ImageTk
 from database_config import user_manager
-from pathlib import Path
 
 print(os.getcwd())
 class LoginPage(tk.Frame):
@@ -30,13 +29,16 @@ class LoginPage(tk.Frame):
             messagebox.showerror("Login Failed", "Please enter both username and password")
             return
 
+
         user_info = user_manager.authenticate_user(username, password)
         
         if user_info:
             self.current_user = user_info
             messagebox.showinfo("Login Successful", f"Welcome, {username}!")
+            
 
             self.controller.set_current_user(user_info)
+            
 
             role = user_info['role']
             if role == "manager":
@@ -49,12 +51,15 @@ class LoginPage(tk.Frame):
             messagebox.showerror("Login Failed", "Invalid username or password")
 
     def logout(self):
+        """Handle user logout"""
         self.current_user = None
         self.controller.set_current_user(None)  
         self.entry_username.delete(0, tk.END)
         self.entry_password.delete(0, tk.END)
+        messagebox.showinfo("Logout", "You have been logged out successfully")
 
     def get_current_user(self):
+        """Get current logged in user info"""
         return self.current_user
 
     def show_password(self):
@@ -72,10 +77,7 @@ class LoginPage(tk.Frame):
         left_frame.grid(row=0, column=0, sticky="nsew")
 
         try:
-            BASE_DIR = Path(__file__).resolve().parent
-            IMAGE_PATH = BASE_DIR / "analytics.png"
-            
-            png = Image.open(IMAGE_PATH)
+            png = Image.open("analytics.png")
             resized = png.resize((400, 400), Image.Resampling.LANCZOS)
             tk_img = ImageTk.PhotoImage(resized)
             label = tk.Label(left_frame, image=tk_img, bg="#d9eaf7")
@@ -95,12 +97,10 @@ class LoginPage(tk.Frame):
         tk.Label(form_frame, text="Username", font=self.font, fg=self.text_color, bg=self.theme_bg).pack(anchor='w')
         self.entry_username = tk.Entry(form_frame, font=self.font, width=30)
         self.entry_username.pack(anchor='w', pady=(0, 15))
-        self.entry_username.bind('<Return>', lambda event: self.login())
 
         tk.Label(form_frame, text="Password", font=self.font, fg=self.text_color, bg=self.theme_bg).pack(anchor='w')
         self.entry_password = tk.Entry(form_frame, show="*", font=self.font, width=30)
         self.entry_password.pack(anchor='w', pady=(0, 15))
-        self.entry_password.bind('<Return>', lambda event: self.login())
 
         self.show_var = tk.BooleanVar()
         tk.Checkbutton(form_frame, text="Show Password", variable=self.show_var, command=self.show_password,

@@ -1,3 +1,4 @@
+import os
 import psycopg2
 from psycopg2 import sql
 import hashlib
@@ -5,14 +6,13 @@ from typing import Optional, Dict, Any
 
 class DatabaseConfig:
     """Database configuration and connection management"""
-    
-    def __init__(self, host='aws-0-ap-southeast-1.pooler.supabase.com', port=5432, database='postgres', 
-                 user='postgres.ozcfmovkaoipiilhunit', password='postgres123!'):
-        self.host = host
-        self.port = port
-        self.database = database
-        self.user = user
-        self.password = password
+
+    def __init__(self, host=None, port=None, database=None, user=None, password=None):
+        self.host = host or os.environ.get('DB_HOST', 'aws-1-ap-southeast-1.pooler.supabase.com')
+        self.port = port or os.environ.get('DB_PORT', 5432)
+        self.database = database or os.environ.get('DB_NAME', 'postgres')
+        self.user = user or os.environ.get('DB_USER', 'postgres.txpahmzlyqpphgmpcnmg')
+        self.password = password or os.environ.get('DB_PASSWORD', 'H8VL1c9PvsDQ0gTW')
         self.connection = None
     
     def connect(self):
